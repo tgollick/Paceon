@@ -3,7 +3,7 @@ from typing import Annotated, Any, cast
 
 from fastapi import Depends, HTTPException, Request
 from psycopg import Connection
-from psycopg_pool import PoolTimeout, ConnectionPool
+from psycopg_pool import ConnectionPool, PoolTimeout
 
 
 def get_db_conn(request: Request) -> Iterator[Connection[Any]]:
