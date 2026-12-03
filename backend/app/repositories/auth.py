@@ -1,6 +1,7 @@
 from dataclasses import dataclass
 from typing import Any
 from uuid import UUID
+from datetime import datetime
 
 from psycopg import Connection
 from psycopg.errors import UniqueViolation
@@ -19,6 +20,10 @@ class EmailAlreadyExistsError(Exception):
 
 
 class NoAthleteFoundError(Exception):
+    pass
+
+
+class SessionAlreadyExistsError(Exception):
     pass
 
 
@@ -79,3 +84,20 @@ def get_user_by_email(conn: Connection[Any], email: str) -> AuthUser | None:
         email=email,
         password_hash=password_hash,
     )
+
+
+def create_session(
+    conn: Connection[Any], user_id: UUID, token_hash: str, expires_at: datetime
+) -> None:
+    with conn.transaction():
+        try:
+            conn.execute(
+                """
+                INSERT INTO user_sessions \
+                (user_id, token_hash, expires_at) \
+                VALUES (%s, %s, %s)
+                """,
+                (user_id, token_hash, expires_at),
+            )
+        except UniqueViolation as exc:
+            raise SessionAlreadyExistsError("Session already exists") from exc
