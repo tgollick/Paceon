@@ -7,6 +7,7 @@ from psycopg import Connection
 from psycopg_pool import ConnectionPool, PoolTimeout
 
 from app.repositories.auth import get_athlete_by_session_hash
+
 from ..core.security import hash_session_token
 
 SESSION_COOKIE_NAME = "paceon_session"

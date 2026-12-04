@@ -23,7 +23,7 @@ CREATE TABLE athletes (
   vdot REAL,
   threshold_pace_s_km INTEGER,
   max_hr SMALLINT,
-  lthr SMALLINT,
+  lthr SMALLINT, 
   resting_hr SMALLINT,
   weekly_days SMALLINT NOT NULL DEFAULT 3,
   preferred_units TEXT NOT NULL DEFAULT 'km',

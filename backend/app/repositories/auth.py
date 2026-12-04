@@ -20,7 +20,6 @@ class AuthUser:
 class AuthAthlete:
     user_id: UUID
     athlete_id: UUID
-    email: str
     display_name: str
     weekly_days: int
     preferred_units: str
@@ -120,8 +119,9 @@ def create_session(
             )
             conn.execute(
                 """
-                UPDATE u.last_login_at FROM users u
-                WHERE u.id = %s
+                UPDATE users
+                SET last_login_at = NOW()
+                WHERE id = %s
                 """,
                 (user_id,),
             )
@@ -160,7 +160,7 @@ def get_athlete_by_id(conn: Connection[Any], athlete_id: UUID) -> AuthAthlete:
     row = conn.execute(
         """
         SELECT
-        a.user_id, a.id, a.email, a.display_name, a.weekly_days, a.preferred_units
+        a.user_id, a.id, a.display_name, a.weekly_days, a.preferred_units
         FROM athletes a
         WHERE a.id = %s
         """,
@@ -170,12 +170,11 @@ def get_athlete_by_id(conn: Connection[Any], athlete_id: UUID) -> AuthAthlete:
     if row is None:
         raise NoAthleteFoundError("An athlete cannot be found under this ID")
 
-    user_id, athlete_id, email, display_name, weekly_days, preferred_units = row[0]
+    user_id, athlete_id, display_name, weekly_days, preferred_units = row
 
     return AuthAthlete(
         user_id=user_id,
         athlete_id=athlete_id,
-        email=email,
         display_name=display_name,
         weekly_days=weekly_days,
         preferred_units=preferred_units,
