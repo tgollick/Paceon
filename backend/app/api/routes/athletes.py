@@ -74,7 +74,6 @@ def update_athlete(
     conn: DbConn, request: PatchAthleteRequest, athlete_id: CurrentAthleteId
 ) -> AthleteResponse:
     updates = request.model_dump(exclude_unset=True)
-
     try:
         athlete = update_athlete_profile(conn, athlete_id, updates)
     except AthleteNotFound as anf:
